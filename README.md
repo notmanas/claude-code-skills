@@ -6,31 +6,27 @@
 
 ## Why this exists
 
-I'm an engineer building a product solo. I can write code all day — but that's maybe 30% of what shipping a product actually takes. UX design, product strategy, data validation, bug triage methodology, roadmap prioritization — I don't have a team of specialists for any of it. When my dashboard feels off, I can't articulate why. When I'm deciding what to build next, I'm guessing instead of reasoning. When data doesn't match, I don't have a systematic way to trace it.
+I'm an engineer building a product solo. I can write code all day — but that's maybe 30% of what shipping a product actually takes. UX design, product strategy, questioning my own decisions, catching what AI missed — I don't have a team of specialists for any of it.
 
-I tried asking Claude for help. "Consider improving the visual hierarchy." "The layout could benefit from better spacing." Cool. That's like a code reviewer saying "consider making the code better." No principles cited. No reasoning. No methodology. Just vibes.
+So I started giving Claude actual knowledge bases instead of just asking it to "be an expert." Audit frameworks, questioning methodologies, design principles — the stuff specialists carry in their heads after years of work. Now every skill cites its reasoning, teaches me something, and produces output I can actually use.
 
-The problem isn't that Claude is dumb. The problem is that I'm asking it to be an expert without giving it expertise.
-
-So I started building skills differently. Instead of "be a UX expert," I gave Claude actual knowledge bases — audit frameworks, design principles, decision guides, triage methodology. The kind of stuff a specialist carries in their head after years of doing the work. Now when it tells me something is wrong, it tells me *why* it's wrong and what the fix looks like. When it helps me prioritize, it's reasoning from frameworks, not improvising. I don't just get a review — I learn something every time I run it.
-
-That's the whole idea behind these skills: **I don't know what I don't know, so I built tools that do.** Every skill is backed by real methodology. Every finding cites its reasoning. Every recommendation is grounded in something I can look up, verify, and learn from.
-
-Not vibes. Not "consider improving X." Real information that makes me less ignorant every time I use it.
+These skills are tested on a live product. They've caught critical issues I would've shipped blind.
 
 ---
 
 ## Install
 
-Each skill is a self-contained folder. Grab what you need.
+Each skill is self-contained. Grab what you need.
 
 ```bash
-# Option 1: degit (no clone, no git history, just the skill)
+# Pick a skill and install it
+npx degit notmanas/claude-code-skills/skills/<skill-name> .claude/skills/<skill-name>
+
+# Example: install the UX expert
 npx degit notmanas/claude-code-skills/skills/ux-expert .claude/skills/ux-expert
 
-# Option 2: clone and copy
-git clone https://github.com/notmanas/claude-code-skills.git
-cp -r claude-code-skills/skills/ux-expert your-project/.claude/skills/ux-expert
+# Example: install devil's advocate
+npx degit notmanas/claude-code-skills/skills/devils-advocate .claude/skills/devils-advocate
 ```
 
 No config. No dependencies. Just markdown files that Claude Code picks up automatically.
@@ -39,49 +35,47 @@ No config. No dependencies. Just markdown files that Claude Code picks up automa
 
 ## Available Skills
 
-| Skill | What it does | Knowledge base |
-|-------|-------------|----------------|
-| **[ux-expert](skills/ux-expert/)** | Audits pages across 8 UX dimensions. Explains the principle behind every finding. Proposes redesigns with wireframes and implementation-ready specs. | ~2,000 lines |
+### [ux-expert](skills/ux-expert/) — UX audits backed by real methodology
 
-More coming.
+Audits your pages across 8 dimensions (hierarchy, cognitive load, screen real estate, interaction cost...). Every finding cites the UX principle being violated. Produces implementation-ready redesign specs with wireframes.
+
+```
+/ux-expert audit the dashboard
+```
+
+Knowledge base: ~2,000 lines covering Gestalt principles, Shneiderman's mantra, cognitive load theory, component library decision guides.
+
+[Read more](skills/ux-expert/README.md)
 
 ---
 
-## What makes these different
+### [devils-advocate](skills/devils-advocate/) — "Are you sure about that?"
 
-**They teach you while they work.** Every finding comes with the principle behind it — not just "this is wrong" but "this is wrong because of Shneiderman's Mantra, which says X, and here's what that means for your page." You're not just getting a review. You're building intuition you didn't have before.
+Challenges AI-generated plans, code, and decisions before you commit. Uses pre-mortem analysis, inversion thinking, and Socratic questioning to find what was missed — hidden assumptions, failure modes, and the optimistic shortcuts AI never questions.
 
-**They're backed by real knowledge.** Each skill ships with reference files — curated methodology, not prompt engineering. The UX skill carries Gestalt principles, cognitive load theory, component library guides, and anti-pattern catalogs. About 2,000 lines of domain knowledge that Claude loads on demand.
+```
+/devils-advocate review the auth flow
+```
 
-**They read your actual code.** The real components, state management, and layout logic. Findings reference specific files and line numbers. For visual audits like UX, attach a screenshot for even better results — if you use Anthropic's Chrome MCP extension, it can capture them automatically.
+Pairs with any other skill as a review layer:
+```
+/ux-expert  →  design the page   →  /devils-advocate  →  challenge the design
+Claude Code →  build the feature  →  /devils-advocate  →  find what was missed
+```
 
-**They produce specs, not suggestions.** The output is something you can build from — wireframes, component choices, data requirements, interaction behavior.
+Knowledge base: ~1,100 lines covering questioning frameworks, 11 engineering blind spot categories, and AI-specific failure patterns.
+
+[Read more](skills/devils-advocate/README.md)
 
 ---
 
-## What the output looks like
+## What makes these different from "just prompting"
 
-`/ux-expert audit the analytics page`:
+**They teach you while they work.** Every finding comes with the reasoning behind it. You're not just getting a review — you're building intuition you didn't have before.
 
-```
-Finding: Primary KPI Not on Dashboard
-Severity: Critical
-Dimension: Information Architecture
+**They're backed by real knowledge.** Each skill ships with curated reference files — methodology, not prompt tricks. Claude loads them on demand so they don't eat your context window.
 
-Problem:
-  The user's most important metric requires leaving the Dashboard.
-  That's 3-4 interactions for the #1 thing they check every morning.
-
-Principle:
-  Shneiderman's Mantra — overview first, zoom and filter, details on
-  demand. The overview must contain the primary metric.
-
-Fix:
-  Add a compact summary row with color-coded status indicators.
-  Click-through navigates to the detail view.
-```
-
-Not "consider improving the information architecture." The problem, the principle, and what to build.
+**They read your actual code.** Not your description of it. Findings reference specific files and line numbers.
 
 ---
 
@@ -90,34 +84,24 @@ Not "consider improving the information architecture." The problem, the principl
 ```
 your-project/
 └── .claude/skills/
-    └── ux-expert/
-        ├── SKILL.md                  # persona + process + principles
-        └── references/
-            ├── ux-principles.md      # visual hierarchy, cognitive load, Gestalt
-            ├── audit-methodology.md  # 8-dimension audit framework
-            └── component-libraries.md # antd, shadcn, Recharts, Tremor
+    └── <skill-name>/
+        ├── SKILL.md          # persona + process + principles
+        └── references/       # domain knowledge, loaded on demand
 ```
 
-`SKILL.md` defines who Claude becomes and how it works. Reference files are the knowledge base — loaded on demand so they don't eat your context window. Each skill is self-contained. No shared dependencies between skills.
-
-Usage:
-```
-/ux-expert audit the settings page
-/ux-expert redesign the dashboard for mobile
-/ux-expert help me choose chart components for time-series data
-```
+`SKILL.md` defines who Claude becomes when you invoke the skill. Reference files are the knowledge base. Each skill is self-contained — no shared dependencies.
 
 ---
 
 ## Who this is for
 
-Solo devs and small teams who are building with Claude Code and need expertise they don't have — not generic AI advice, but grounded methodology that helps you make better decisions and understand why.
+Anyone building things with Claude! Solo devs, small teams, PMs shipping with Claude Code who need expertise they don't have and are done getting generic AI advice.
 
 ---
 
 ## Contributing
 
-Got a skill backed by real methodology? Not a prompt wrapper — something with actual domain knowledge behind it, tested on a real project.
+Got a skill backed by real methodology? Not a prompt wrapper — something with actual domain knowledge, tested on a real project.
 
 PR it. Structure: `skills/your-skill/SKILL.md` + `skills/your-skill/references/`. Self-contained. No shared deps.
 
